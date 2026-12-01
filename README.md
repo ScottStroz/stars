@@ -1,2 +1,2 @@
-# stars
-A place for MySQL Stars to shine
+# Mysql Stars
+A place for our Stars to shine
