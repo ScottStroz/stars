@@ -1,3 +1,7 @@
+<!-- mysql-stars-avatar:start -->
+<img src="https://avatars.githubusercontent.com/u/686237?s=160" alt="GitHub avatar" width="120" height="120">
+<!-- mysql-stars-avatar:end -->
+
 # Scott Stroz
 
 <!--
