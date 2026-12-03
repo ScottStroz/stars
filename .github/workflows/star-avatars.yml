@@ -10,14 +10,14 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: star-avatars
+  group: star-avatars-${{ github.event.pull_request.number }}
   cancel-in-progress: false
 
 jobs:
   add-avatar:
     if: >-
       github.event.pull_request.merged == true &&
-      github.event.pull_request.head.ref != 'automation/star-avatars'
+      !startsWith(github.event.pull_request.head.ref, 'automation/star-avatars')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -35,11 +35,11 @@ jobs:
       - name: Open avatar update PR
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
-          branch: automation/star-avatars
+          branch: automation/star-avatars-pr-${{ github.event.pull_request.number }}
           base: main
           delete-branch: true
           add-paths: |
-            :(glob)*/[rR][eE][aA][dD][mM][eE].[mM][dD]
+            :(glob)roster/*/[rR][eE][aA][dD][mM][eE].[mM][dD]
           commit-message: 'docs: add Star profile avatars'
           author: 'github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>'
           title: 'Add GitHub avatars to Star profiles'
