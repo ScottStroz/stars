@@ -1,7 +1,10 @@
 # [Your name]
 
 <!--
-Copy this file to stars/<your-github-username>/readme.md.
+Copy this file to roster/<your-chosen-folder-name>/readme.md.
+Folder names do not need to match GitHub usernames.
+Submit your own profile PR: its author supplies the automatic GitHub avatar.
+Leave any existing mysql-stars-avatar comment block intact when editing.
 Replace all square-bracket placeholders before submitting your pull request.
 Keep the section headings and activity field labels unchanged.
 Only include information you want to publish publicly.
