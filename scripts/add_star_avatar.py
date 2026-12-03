@@ -1,4 +1,4 @@
-"""Add PR-author avatars to changed <any-folder>/readme.md profiles."""
+"""Add PR-author avatars to changed roster/<any-folder>/readme.md profiles."""
 import json
 import os
 from pathlib import Path
@@ -56,11 +56,12 @@ def main():
         if changed['status'] not in {'added', 'modified', 'renamed'}:
             continue
         path = Path(changed['filename'])
-        if (len(path.parts) != 2 or path.parts[0].startswith('.')
-                or path.parts[0] == 'scripts'
+        if (len(path.parts) != 3 or path.parts[0] != 'roster'
+                or path.parts[1].startswith('.')
                 or path.name.lower() != 'readme.md' or '..' in path.parts):
             continue
-        if path.is_symlink() or path.parent.is_symlink():
+        if (path.is_symlink() or path.parent.is_symlink()
+                or Path('roster').is_symlink()):
             raise RuntimeError(f'Profile paths must not be symlinks: {path}')
         if not path.is_file():
             continue
