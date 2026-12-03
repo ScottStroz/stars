@@ -1,3 +1,7 @@
+<!-- mysql-stars-avatar:start -->
+<img src="https://avatars.githubusercontent.com/u/227656532?s=160" alt="GitHub avatar" width="120" height="120">
+<!-- mysql-stars-avatar:end -->
+
 # Kailas Jawadekar
 
 ## About me
