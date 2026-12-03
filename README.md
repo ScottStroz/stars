@@ -13,6 +13,7 @@ This repository holds participant profiles and their public activity records.
 | --- | --- |
 | `README.md` | Program repository and contribution instructions |
 | `star-profile-template.md` | Copyable profile and activity template |
+| `roster/.gitkeep` | Placeholder that keeps the roster directory in Git |
 | `roster/<your-chosen-folder>/readme.md` | One Star's profile and all their activities |
 | `.github/workflows/stars-avatar.yml` | Avatar automation workflow |
 | `scripts/add_star_avatar.py` | Script used by the workflow |
@@ -104,3 +105,79 @@ Contact the program maintainers through the program's established contact
 channel if you need a correction or removal. Do not post additional private
 information in a public issue or PR. Deleting a file does not erase earlier
 Git history or copies held in forks and clones.
+
+## Maintainer setup
+
+1. Install `star-profile-template.md` and this `README.md` at the repository
+   root. Put the workflow at `.github/workflows/stars-avatar.yml` and the Python
+   script at `scripts/add_star_avatar.py`. The `scripts` folder stays at the
+   repository root, outside `roster`. Include `roster/.gitkeep` so Git tracks
+   the roster directory before the first profile is added. This placeholder
+   can remain after profiles are added.
+2. Keep only this avatar workflow enabled. If you installed the earlier
+   `.github/workflows/star-avatars.yml` (without the `s` after `stars`), remove
+   that older workflow. The older `scripts/update_star_avatars.py` script is
+   no longer used by this version and can also be removed.
+3. In **Settings > Actions > General > Workflow permissions**, enable
+   **Allow GitHub Actions to create and approve pull requests** and save.
+   Organization policy may require an administrator to enable this setting
+   and allow `peter-evans/create-pull-request`. The workflow creates PRs; it
+   does not approve or merge them.
+4. Merge the workflow and script into `main` before accepting profile PRs.
+5. Review and merge the generated avatar PRs. Reserve branches beginning with
+   `automation/star-avatars` for this workflow; do not use them for participant
+   submissions.
+
+The workflow runs when a PR into `main` closes and is merged. Closing without
+merging skips the job. It checks out trusted `main` and processes only changed
+`roster/<folder>/readme.md` profiles; uppercase `README.md` is also accepted.
+The root README, template, and other documentation are excluded.
+It does not check out or execute code from an unmerged contributor branch.
+
+Each original submission has its own avatar PR branch, so separate submissions
+can have pending avatar changes at the same time. Re-running a failed job uses
+the same branch for that submission. Existing valid avatar blocks are preserved;
+malformed markers stop the script for correction. Python 3 and its standard
+library are the script's only dependencies.
+
+### Move existing profiles into the roster
+
+Move each existing participant folder into `roster`, for example from
+`scott-stroz/readme.md` to `roster/scott-stroz/readme.md`. Preserve existing avatar
+blocks and update any links to the old paths. Relative links to files outside
+the participant folder may also need updating because the folder is one level
+deeper.
+
+If a profile does not yet have an avatar, have that participant submit its move
+or a later profile edit themselves, or add the correct avatar explicitly during
+maintainer review. A maintainer-authored PR adding a missing avatar would
+otherwise use the maintainer's account.
+
+The workflow does not backfill profiles from past PRs automatically. For a
+profile without an avatar, a new merged profile edit submitted by that Star
+will trigger the addition. Existing avatar PRs targeting old paths should be
+resolved before migration or closed and replaced after migration.
+
+### Troubleshooting
+
+- **Actions cannot create or approve pull requests:** enable the repository
+  setting described above, then use **Re-run jobs > Re-run failed jobs**.
+- **The run succeeded but no picture appears:** check for the separate avatar
+  PR and merge it; then view the profile README on `main`.
+- **No avatar change was proposed:** confirm the merged PR changed a profile
+  at exactly `roster/<folder>/readme.md` and that the file has no existing
+  avatar block. Folder names beginning with `.` are excluded.
+- **Malformed avatar markers:** restore one complete matching start/end block
+  or remove the damaged block and let the Star submit the corrective PR.
+
+### Future content validation
+
+This bundle adds avatar automation only. Automated checks for required profile
+sections, activity fields, date and URL formats, unfilled placeholders, and
+Markdown style have not yet been installed. Maintainers should check these
+items during review.
+
+Avatar PRs created with the default `GITHUB_TOKEN` do not trigger ordinary
+`pull_request` or `push` workflows. When adding required content checks,
+configure an approved GitHub App token or another supported validation route
+for those PRs. Keep branch protection and required checks in place.
