@@ -7,7 +7,7 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
+  pull-requests: read
 
 concurrency:
   group: star-avatars-${{ github.event.pull_request.number }}
@@ -25,24 +25,42 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
-          persist-credentials: false
+          persist-credentials: true
 
       - name: Add PR author's avatar
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/add_star_avatar.py
 
-      - name: Open avatar update PR
-        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
-        with:
-          branch: automation/star-avatars-pr-${{ github.event.pull_request.number }}
-          base: main
-          delete-branch: true
-          add-paths: |
-            :(glob)roster/*/[rR][eE][aA][dD][mM][eE].[mM][dD]
-          commit-message: 'docs: add Star profile avatars'
-          author: 'github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>'
-          title: 'Add GitHub avatars to Star profiles'
-          body: |
-            Adds avatars using the authors of merged profile submissions.
-            Existing avatar blocks are preserved.
+      - name: Commit avatar directly to main
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -d roster ]; then
+            echo 'No roster directory; nothing to commit.'
+            exit 0
+          fi
+
+          git diff --name-only -z -- \
+            ':(glob)roster/*/[rR][eE][aA][dD][mM][eE].[mM][dD]' \
+            | xargs -0 -r git add --
+
+          if git diff --cached --quiet; then
+            echo 'No avatar changes needed.'
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'docs: add Star profile avatars'
+
+          # Allow concurrent, unrelated merges without overwriting main.
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+          done
+          echo 'Could not push avatar changes. Check branch rules and rerun the job.' >&2
+          exit 1
