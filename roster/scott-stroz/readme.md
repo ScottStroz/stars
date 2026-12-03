@@ -1,7 +1,3 @@
-<!-- mysql-stars-avatar:start -->
-<img src="https://avatars.githubusercontent.com/u/686237?s=160" alt="GitHub avatar" width="120" height="120">
-<!-- mysql-stars-avatar:end -->
-
 # Scott Stroz
 
 <!--
@@ -16,7 +12,7 @@ Only include information you want to publish publicly.
 
 ## About me
 
-I am a full-stack developer.
+I am a full-stack developer. At least that is what I tell myself.
 
 ## What is your favorite MySQL feature?
 
